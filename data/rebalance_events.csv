@@ -1,20 +1,40 @@
 date,added,removed,reason
+2020-01-28,PAYC,WCG,Centene acquired Wellcare.
+2020-03-03,IR,XEC,"Gardner Denver acquired Ingersoll Rand's industrial businesses then changed its name to the ""new"" Ingersoll Rand Inc."
+2020-04-01,HWM,ARNC,Arconic separated into 2 companies - Howmet remained in the index.
+2020-04-03,CARR,,United Technologies completed the corporate spin-off of Otis and Carrier and acquired Raytheon Company.
+2020-04-03,OTIS,,United Technologies corporate spin-off of Otis and Carrier and acquired Raytheon Company.
+2020-04-06,,RTN,United Technologies corporate spin-off of Otis and Carrier and acquired Raytheon Company.
+2020-04-06,,M,Market capitalization changes.
+2020-05-12,DXCM,AGN,Allergan was acquired by AbbVie.
+2020-05-12,DPZ,CPRI,Market capitalization changes.
+2020-05-22,WST,HP,Market capitalization changes.
+2020-06-22,BIO,ADS,Market capitalization changes.
+2020-06-22,TDY,HOG,Market capitalization changes.
+2020-06-22,TYL,JWN,Market capitalization changes.
+2020-09-21,CTLT,KSS,Market capitalization changes.
+2020-09-21,TER,COTY,Market capitalization changes.
+2020-09-21,ETSY,HRB,Market capitalization changes.
+2020-10-07,POOL,ETFC,Morgan Stanley acquired E*Trade.
+2020-10-09,VNT,,Fortive completed the corporate spin-off of Vontier.
+2020-10-12,,NBL,Chevron acquired Noble Energy.
+2020-12-21,TSLA,AIV,Aimco completed the corporate spin-off of Apartment Income REIT.
 2021-01-07,ENPH,TIF,LVMH Moet Hennessy-Louis Vuitton SE acquired Tiffany & Co.
 2021-01-21,TRMB,CXO,ConocoPhillips acquired Concho Resources.
 2021-02-12,MPWR,FTI,Corporate spin-off of Technip Energies.
-2021-03-22,CZR,VNT,Market capitalization changes.
 2021-03-22,NXPI,FLS,Market capitalization changes.
 2021-03-22,PENN,SLG,Market capitalization changes.
 2021-03-22,GNRC,XRX,Market capitalization changes.
+2021-03-22,CZR,VNT,Market capitalization changes.
 2021-04-20,PTC,VAR,Siemens Healthineers acquired Varian Medical Systems.
 2021-05-14,CRL,FLIR,Teledyne Technologies acquired FLIR Systems.
 2021-06-03,OGN,,Merck completed the corporate spin-off of Organon.
 2021-06-04,,HFC,Market capitalization changes.
 2021-07-21,MRNA,ALXN,AstraZeneca acquired Alexion Pharmaceuticals.
 2021-08-30,TECH,MXIM,Analog Devices acquired Maxim Integrated Products.
+2021-09-20,CDAY,UNM,Market capitalization changes.
 2021-09-20,MTCH,PRGO,Market capitalization changes.
 2021-09-20,BRO,NOV,Market capitalization changes.
-2021-09-20,CDAY,UNM,Market capitalization changes.
 2021-12-14,EPAM,KSU,Canadian Pacific acquired Kansas City Southern.
 2021-12-20,SBNY,LEG,Market capitalization changes.
 2021-12-20,FDS,WU,Market capitalization changes.
@@ -38,8 +58,8 @@ date,added,removed,reason
 2022-10-12,TRGP,NLSN,Elliott Investment Management acquired Nielsen Holdings.
 2022-11-01,ACGL,TWTR,Elon Musk acquired Twitter.
 2022-12-15,MBC,,Fortune Brands Home & Security completed the corporate spin-off of MasterBrand.
-2022-12-19,FSLR,FBHS,Market capitalization changes.
 2022-12-19,,MBC,Market capitalization changes.
+2022-12-19,FSLR,FBHS,Market capitalization changes.
 2022-12-22,STLD,ABMD,Johnson & Johnson acquired Abiomed.
 2023-01-04,GEHC,,General Electric completed the corporate spin-off of GE HealthCare.
 2023-01-05,,VNO,Market capitalization changes.
@@ -49,15 +69,15 @@ date,added,removed,reason
 2023-05-04,AXON,FRC,The Federal Deposit Insurance Corporation (FDIC) placed First Republic Bank into receivership.
 2023-06-20,PANW,DISH,Market capitalization changes.
 2023-08-25,KVUE,AAP,Johnson & Johnson offered to exchange the shares of Kenvue held for shares of Johnson & Johnson in a split-off exchange offer.
-2023-09-18,BX,LNC,Market capitalization changes.
 2023-09-18,ABNB,NWL,Market capitalization changes.
+2023-09-18,BX,LNC,Market capitalization changes.
 2023-10-02,VLTO,,Danaher Corporation completed the corporate spin-off of Veralto.
 2023-10-03,,DXC,Market capitalization changes.
-2023-10-18,LULU,ATVI,Acquisition of Activision Blizzard by Microsoft.
 2023-10-18,HUBB,OGN,Market capitalization changes.
-2023-12-18,UBER,SEE,Market capitalization changes.
+2023-10-18,LULU,ATVI,Acquisition of Activision Blizzard by Microsoft.
 2023-12-18,JBL,ALK,Market capitalization changes.
 2023-12-18,BLDR,SEDG,Market capitalization changes.
+2023-12-18,UBER,SEE,Market capitalization changes.
 2024-03-18,DECK,ZION,Market capitalization changes.
 2024-03-18,SMCI,WHR,Market capitalization changes.
 2024-04-01,SOLV,,3M completed the corporate spin-off of Solventum.
@@ -68,15 +88,15 @@ date,added,removed,reason
 2024-06-24,GDDY,ILMN,Market capitalization changes.
 2024-06-24,CRWD,CMA,Market capitalization changes.
 2024-06-24,KKR,RHI,Market capitalization changes.
-2024-09-23,PLTR,AAL,Market capitalization changes.
-2024-09-23,ERIE,BIO,Market capitalization changes.
 2024-09-23,DELL,ETSY,Market capitalization changes.
+2024-09-23,ERIE,BIO,Market capitalization changes.
+2024-09-23,PLTR,AAL,Market capitalization changes.
 2024-09-30,AMTM,,"Jacobs Solutions completed the corporate spin-off of its Critical Mission Solutions and Cyber Intelligence business, which merged with private Amentum to create newly publicly traded Amentum Holdings."
 2024-10-01,,BBWI,Market capitalization changes.
 2024-11-26,TPL,MRO,ConocoPhillips acquired Marathon Oil.
-2024-12-23,APO,QRVO,Market capitalization changes.
 2024-12-23,LII,CTLT,Novo Holdings A/S acquired Catalent.
 2024-12-23,WDAY,AMTM,Market capitalization changes.
+2024-12-23,APO,QRVO,Market capitalization changes.
 2025-03-24,EXE,FMC,Market capitalization changes.
 2025-03-24,WSM,CE,Market capitalization changes.
 2025-03-24,TKO,TFX,Market capitalization changes.
@@ -86,9 +106,9 @@ date,added,removed,reason
 2025-07-18,TTD,ANSS,Synopsys acquired Ansys.
 2025-07-23,XYZ,HES,Chevron acquired Hess.
 2025-08-28,IBKR,WBA,Sycamore Partners acquired Walgreen Boots Alliance.
-2025-09-22,EME,ENPH,Market capitalization changes.
-2025-09-22,HOOD,CZR,Market capitalization changes.
 2025-09-22,APP,MKTX,Market capitalization changes.
+2025-09-22,HOOD,CZR,Market capitalization changes.
+2025-09-22,EME,ENPH,Market capitalization changes.
 2025-10-30,SOLS,,Honeywell International completed the corporate spin-off of Solstice Advanced Materials.
 2025-10-31,,KMX,Market capitalization changes.
 2025-11-03,Q,,Dupont completed the corporate spin-off of Qnity Electronics.

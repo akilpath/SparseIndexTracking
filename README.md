@@ -10,12 +10,12 @@ See [Team23_Milestone_Report.pdf](Team23_Milestone_Report.pdf) for the project b
 
 ```text
 SparseIndexTracking/
-├── collect_data.py              # Script to build the 2021–2025 S&P 500 dataset
+├── collect_data.py              # Script to build the 2020–2025 S&P 500 dataset
 ├── Team23_Milestone_Report.pdf  # Project milestone report
 └── data/                        # Generated dataset (created by collect_data.py)
-    ├── adj_close.parquet        # Daily Adjusted Close prices (SPY + 593 tickers)
+    ├── adj_close.parquet        # Daily Adjusted Close prices (SPY + 609 tickers)
     ├── constituents_mask.parquet# Daily boolean S&P 500 membership mask
-    ├── rebalance_events.csv     # 2021–2025 S&P 500 additions and removals
+    ├── rebalance_events.csv     # 2020–2025 S&P 500 additions and removals
     └── ticker_coverage.csv      # Per-ticker price and membership coverage stats
 ```
 
@@ -31,7 +31,7 @@ To regenerate the dataset from scratch:
 uv run python collect_data.py
 ```
 
-`collect_data.py` fetches current S&P 500 constituents and historical component changes from Wikipedia, reconstructs daily historical membership from `2021-01-01` through `2025-12-31`, and downloads daily **Adjusted Close** (`Adj Close`) prices from Yahoo Finance aligned to `SPY`'s NYSE trading calendar.
+`collect_data.py` fetches current S&P 500 constituents and historical component changes through Wikimedia's REST API. It reconstructs daily membership and downloads daily **Adjusted Close** (`Adj Close`) prices from Yahoo Finance on SPY's trading calendar. The December 31, 2019 closing price is included to calculate the first daily return of 2020. To save a fresh download separately, pass `--output-dir data_2020_staging`.
 
 ---
 
@@ -39,14 +39,14 @@ uv run python collect_data.py
 
 | File | Shape / Size | Description |
 | :--- | :--- | :--- |
-| `data/adj_close.parquet` | `(1255, 594)` | Daily `Adj Close` prices from `2021-01-04` to `2025-12-31` for `SPY` and all 593 historical S&P 500 tickers in that window. Accounts for stock splits and dividends. |
-| `data/constituents_mask.parquet` | `(1255, 593)` | Boolean mask (`True`/`False`) indexed by the same trading days, indicating whether each ticker was an S&P 500 member on that date (504–508 members/day). |
-| `data/rebalance_events.csv` | `99` rows | S&P 500 addition and removal events (`date`, `added`, `removed`, `reason`) within 2021–2025. |
-| `data/ticker_coverage.csv` | `593` rows | Summary of `valid_price_days`, `sp500_member_days`, `complete_over_5yr`, `complete_while_member`, and GICS sector per ticker. |
+| `data/adj_close.parquet` | `(1509, 610)` | Daily `Adj Close` prices from `2019-12-31` to `2025-12-31` for `SPY` and 609 historical S&P 500 tickers. |
+| `data/constituents_mask.parquet` | `(1509, 609)` | Boolean mask indexed by the same trading days, indicating S&P 500 membership on each date (503–508 tickers per day). |
+| `data/rebalance_events.csv` | `119` rows | S&P 500 addition and removal events (`date`, `added`, `removed`, `reason`) within 2020–2025. |
+| `data/ticker_coverage.csv` | `609` rows | Summary of `valid_price_days`, `sp500_member_days`, `complete_over_sample`, `complete_while_member`, and GICS sector per ticker. |
 
 ### Coverage Notes
-* **529 / 593** tickers have complete `Adj Close` data across all 1,255 trading days.
-* **47** historical tickers returned no data from Yahoo Finance (primarily delisted, acquired, or renamed companies such as `ATVI`, `TWTR`, `FRC`, `SIVB`, `XLNX`).
+* **530 / 609** tickers have complete `Adj Close` data across all 1,509 trading days.
+* **56** historical tickers returned no data from Yahoo Finance (including delisted, acquired, or renamed companies such as `ATVI`, `TWTR`, `FRC`, `SIVB`, and `XLNX`).
 * **3** tickers have partial price data while active S&P 500 members.
 
 ---
@@ -63,7 +63,7 @@ adj_close = pd.read_parquet("data/adj_close.parquet")
 mask = pd.read_parquet("data/constituents_mask.parquet")
 
 # Simple daily returns
-returns = adj_close.pct_change().iloc[1:]
+returns = adj_close.pct_change(fill_method=None).iloc[1:]
 mask = mask.loc[returns.index]
 
 y = returns["SPY"]

@@ -1,7 +1,8 @@
-"""Collect 2021-2025 S&P 500 daily Adjusted Close prices, SPY benchmark, and daily membership mask."""
+"""Collect 2020-2025 S&P 500 adjusted prices, SPY, and daily index membership."""
 
 from __future__ import annotations
 
+import argparse
 import io
 from pathlib import Path
 import time
@@ -11,12 +12,15 @@ import pandas as pd
 import requests
 import yfinance as yf
 
-START_DATE = "2021-01-01"
+START_DATE = "2019-12-31"  # Prior close for the first trading day's return in 2020.
 END_DATE = "2026-01-01"  # Exclusive upper bound in yfinance -> covers through 2025-12-31
 BENCHMARK_TICKER = "SPY"
-WIKI_CURRENT_URL = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
-WIKI_CHANGES_URL = "https://en.wikipedia.org/wiki/Historical_components_of_the_S%26P_500"
+WIKI_CURRENT_URL = "https://en.wikipedia.org/w/rest.php/v1/page/List_of_S%26P_500_companies/html"
+WIKI_CHANGES_URL = "https://en.wikipedia.org/w/rest.php/v1/page/Historical_components_of_the_S%26P_500/html"
 DATA_DIR = Path(__file__).resolve().parent / "data"
+# EchoStar joined as SATS in March 2026 and later changed its symbol to ECHO.
+# Use the same symbol in the current snapshot and 2026 changes when rolling back.
+MEMBERSHIP_ALIASES = {"ECHO": "SATS"}
 
 
 def normalize_ticker(ticker: object) -> str | None:
@@ -34,12 +38,7 @@ def normalize_ticker(ticker: object) -> str | None:
 
 def fetch_sp500_wikipedia() -> tuple[pd.DataFrame, pd.DataFrame]:
     """Fetch current S&P 500 constituents and historical changes from Wikipedia."""
-    headers = {
-        "User-Agent": (
-            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-        )
-    }
+    headers = {"User-Agent": "SparseIndexTracking/1.0 (course research)"}
     resp_curr = requests.get(WIKI_CURRENT_URL, headers=headers, timeout=30)
     resp_curr.raise_for_status()
     curr_tables = pd.read_html(io.StringIO(resp_curr.text))
@@ -72,7 +71,7 @@ def fetch_sp500_wikipedia() -> tuple[pd.DataFrame, pd.DataFrame]:
 
     changes_df = pd.DataFrame(
         {
-            "date": pd.to_datetime(raw_changes[date_col], errors="coerce"),
+            "date": pd.to_datetime(raw_changes[date_col], format="mixed", errors="coerce"),
             "added": raw_changes[added_col].map(normalize_ticker),
             "removed": raw_changes[removed_col].map(normalize_ticker),
             "reason": raw_changes[reason_col].astype(str) if reason_col else "",
@@ -179,12 +178,18 @@ def download_adj_close(
     return combined.sort_index()
 
 
-def main() -> None:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-
+def main(data_dir: Path = DATA_DIR) -> None:
     print("1. Fetching S&P 500 constituents and historical changes from Wikipedia...")
     current_df, changes_df = fetch_sp500_wikipedia()
-    current_tickers = set(current_df["Symbol"].tolist())
+    current_tickers = set(current_df["Symbol"].replace(MEMBERSHIP_ALIASES))
+    membership_changes = changes_df.copy()
+    post_window = membership_changes["date"] >= pd.Timestamp(END_DATE)
+    symbols = ["added", "removed"]
+    membership_changes.loc[post_window, symbols] = (
+        membership_changes.loc[post_window, symbols].replace(MEMBERSHIP_ALIASES)
+    )
+    same_symbol = membership_changes["added"].eq(membership_changes["removed"]).fillna(False)
+    membership_changes = membership_changes.loc[~same_symbol]
     print(f"   Current S&P 500 tickers: {len(current_tickers)}")
     print(f"   Total historical change rows parsed: {len(changes_df)}")
 
@@ -192,15 +197,28 @@ def main() -> None:
     spy_df = download_adj_close([BENCHMARK_TICKER], START_DATE, END_DATE, batch_size=1)
     spy_series = spy_df[BENCHMARK_TICKER].dropna()
     trading_dates = spy_series.index
+    if trading_dates.empty or trading_dates[0] != pd.Timestamp(START_DATE):
+        raise RuntimeError(f"SPY download is missing the required {START_DATE} closing price.")
     print(f"   Trading days in window: {len(trading_dates)} ({trading_dates.min().date()} to {trading_dates.max().date()})")
 
     print("3. Reconstructing daily S&P 500 membership mask...")
     mask_df, all_historical_tickers = reconstruct_daily_membership(
         trading_dates=trading_dates,
         current_tickers=current_tickers,
-        changes_df=changes_df,
+        changes_df=membership_changes,
     )
-    print(f"   Unique tickers in S&P 500 during 2021-2025: {len(all_historical_tickers)}")
+    tesla_join = pd.Timestamp("2020-12-21")
+    tesla_prior = pd.Timestamp("2020-12-18")
+    if (
+        "TSLA" not in mask_df
+        or not {tesla_prior, tesla_join}.issubset(mask_df.index)
+        or mask_df.at[tesla_prior, "TSLA"]
+        or not mask_df.at[tesla_join, "TSLA"]
+    ):
+        raise RuntimeError("Membership check failed: Tesla joined the S&P 500 on 2020-12-21.")
+    if {"ECHO", "SATS"} & all_historical_tickers:
+        raise RuntimeError("Membership check failed: EchoStar joined after the sample ended.")
+    print(f"   Unique tickers in S&P 500 during the sample: {len(all_historical_tickers)}")
 
     print("4. Downloading daily Adjusted Close prices for all historical constituents...")
     stock_tickers = sorted(all_historical_tickers)
@@ -215,7 +233,7 @@ def main() -> None:
             aligned_cols[t] = pd.Series(np.nan, index=trading_dates, dtype=float)
     adj_close = pd.DataFrame(aligned_cols, index=trading_dates)
 
-    # Filter rebalance events to our 2021-2025 window (plus slightly before/after for context)
+    # Export events within the collected date range.
     window_changes = changes_df[
         (changes_df["date"] >= pd.Timestamp(START_DATE))
         & (changes_df["date"] < pd.Timestamp(END_DATE))
@@ -239,17 +257,18 @@ def main() -> None:
                 "valid_price_days": valid_days,
                 "sp500_member_days": member_days,
                 "member_days_with_price": member_valid_days,
-                "complete_over_5yr": valid_days == len(trading_dates),
+                "complete_over_sample": valid_days == len(trading_dates),
                 "complete_while_member": member_valid_days == member_days,
             }
         )
     coverage_df = pd.DataFrame(coverage_rows)
 
     # Save outputs
-    adj_path = DATA_DIR / "adj_close.parquet"
-    mask_path = DATA_DIR / "constituents_mask.parquet"
-    events_path = DATA_DIR / "rebalance_events.csv"
-    coverage_path = DATA_DIR / "ticker_coverage.csv"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    adj_path = data_dir / "adj_close.parquet"
+    mask_path = data_dir / "constituents_mask.parquet"
+    events_path = data_dir / "rebalance_events.csv"
+    coverage_path = data_dir / "ticker_coverage.csv"
 
     adj_close.to_parquet(adj_path)
     mask_df.to_parquet(mask_path)
@@ -267,7 +286,7 @@ def main() -> None:
     print(f"Saved: {mask_path}  shape={mask_df.shape}")
     print(f"Saved: {events_path}  rows={len(window_changes)}")
     print(f"Saved: {coverage_path}  rows={len(coverage_df)}")
-    print(f"Tickers with complete 5-year prices: {int(coverage_df['complete_over_5yr'].sum())}/{len(stock_tickers)}")
+    print(f"Tickers with complete prices: {int(coverage_df['complete_over_sample'].sum())}/{len(stock_tickers)}")
     print(f"Tickers with 0 price rows (likely delisted/renamed): {len(missing_tickers)}")
     if missing_tickers:
         print(f"   Missing tickers: {', '.join(missing_tickers[:25])}" + (" ..." if len(missing_tickers) > 25 else ""))
@@ -276,4 +295,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, default=DATA_DIR)
+    main(parser.parse_args().output_dir)
